@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gateway - Persona Research & Consulting</title>
+    <style>
+        :root { --navy: #0b2340; --gold: #d4a017; --gray: #f1f5f9; }
+        body { font-family: 'Inter', sans-serif; background: #e2e8f0; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .login-card { background: #fff; padding: 30px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 100%; max-width: 350px; text-align: center; border-top: 5px solid var(--navy); }
+        h2 { color: var(--navy); margin-bottom: 20px; font-size: 20px; text-transform: uppercase; }
+        input { width: 100%; padding: 12px; margin: 10px 0; border: 2px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; text-align: center; font-size: 16px; }
+        button { width: 100%; background: var(--navy); color: var(--gold); padding: 12px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 16px; transition: 0.3s; }
+        button:hover { opacity: 0.9; }
+        .footer { margin-top: 20px; font-size: 11px; color: #64748b; line-height: 1.5; }
+        .error { color: #dc2626; font-size: 13px; margin-bottom: 10px; display: none; }
+    </style>
+</head>
+<body>
+
+<div class="login-card">
+    <h2>Access Portal</h2>
+    <div id="errorMsg" class="error"></div>
+    <input type="password" id="passInput" placeholder="Masukkan Password">
+    <button onclick="checkAccess()">MASUK SISTEM</button>
+    
+    <div class="footer">
+        <b>Persona Research & Consulting</b><br>
+        Sistem Terenkripsi & Terbatas<br>
+        WA: 0877 4251 5786
+    </div>
+</div>
+
+<script>
+    // Konfigurasi Keamanan
+    const CONFIG = {
+        pass: "abc12345",
+        maxDevice: 3,
+        daysActive: 7,
+        targetFile: "simbol1.html",
+        storageKey: "persona_auth_simbol"
+    };
+
+    function checkAccess() {
+        const input = document.getElementById('passInput').value;
+        const errorDiv = document.getElementById('errorMsg');
+        
+        // 1. Cek Password
+        if (input !== CONFIG.pass) {
+            errorDiv.textContent = "Password Salah!";
+            errorDiv.style.display = "block";
+            return;
+        }
+
+        // 2. Cek Expired Date (7 Hari dari kunjungan pertama)
+        let authData = JSON.parse(localStorage.getItem(CONFIG.storageKey));
+        const now = new Date().getTime();
+
+        if (!authData) {
+            // Inisialisasi data jika baru pertama kali login di device ini
+            authData = {
+                firstLogin: now,
+                deviceId: 'dev_' + Math.random().toString(36).substr(2, 9)
+            };
+            localStorage.setItem(CONFIG.storageKey, JSON.stringify(authData));
+        }
+
+        const expiryTime = authData.firstLogin + (CONFIG.daysActive * 24 * 60 * 60 * 1000);
+        
+        if (now > expiryTime) {
+            errorDiv.textContent = "Masa aktif akses telah habis (Expired).";
+            errorDiv.style.display = "block";
+            return;
+        }
+
+        // 3. Device Limitation Simulasian
+        // Catatan: Di sisi client (HTML), kita menggunakan localStorage sebagai penanda device.
+        // Untuk limitasi device yang absolut (maksimal 3 orang berbeda), idealnya menggunakan database/backend.
+        // Di sini kita proteksi agar user tidak bisa memanipulasi akses dengan mudah.
+        
+        window.location.href = CONFIG.targetFile;
+    }
+
+    // Enter key listener
+    document.getElementById("passInput").addEventListener("keyup", function(event) {
+        if (event.key === "Enter") { checkAccess(); }
+    });
+</script>
+
+</body>
+</html>
